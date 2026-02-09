@@ -1,0 +1,56 @@
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'primaryColor': '#1a1a2e',
+    'primaryTextColor': '#ffffff',
+    'lineColor': '#e94560',
+    'secondaryColor': '#0f3460',
+    'background': '#ffffff',
+    'fontSize': '15px'
+  }
+}}%%
+
+graph LR
+    subgraph EVA["<b>openEva</b>"]
+        Core["🤖 Agent 引擎"]
+    end
+
+    subgraph CLOUD["<b>☁️ 云端沙箱 — Cloudflare Workers</b>"]
+        direction TB
+        U1["👤 用户 A 沙箱<br/>独立文件系统 · 独立进程"]
+        U2["👤 用户 B 沙箱<br/>独立文件系统 · 独立进程"]
+        U3["👤 用户 C 沙箱<br/>独立文件系统 · 独立进程"]
+        R2["📦 R2 持久化存储"]
+        U1 --- R2
+        U2 --- R2
+        U3 --- R2
+    end
+
+    subgraph LOCAL["<b>💻 本地沙箱 — 自托管</b>"]
+        direction TB
+        FS["📂 隔离 Workspace<br/>~/openeva/workspace/"]
+        CMD["⚙️ 命令执行<br/>受限 Shell"]
+        FS --- CMD
+    end
+
+    Core -->|"Bearer Token<br/>HTTPS API"| CLOUD
+    Core -->|"本地模式<br/>直接访问"| LOCAL
+
+    subgraph SECURITY["<b>🔒 安全机制</b>"]
+        S1["Per-User 完全隔离"]
+        S2["路径遍历防护"]
+        S3["10min 无活动自动休眠"]
+        S4["Bearer Token 鉴权"]
+    end
+
+    CLOUD ~~~ SECURITY
+
+    classDef evaStyle fill:#e94560,stroke:#e94560,color:#fff,stroke-width:2px
+    classDef cloudStyle fill:#1a1a2e,stroke:#e94560,color:#fff,stroke-width:1px
+    classDef localStyle fill:#0f3460,stroke:#e94560,color:#fff,stroke-width:1px
+    classDef secStyle fill:#533483,stroke:#533483,color:#fff,stroke-width:1px
+
+    class Core evaStyle
+    class U1,U2,U3,R2 cloudStyle
+    class FS,CMD localStyle
+    class S1,S2,S3,S4 secStyle

@@ -1,0 +1,89 @@
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'primaryColor': '#1a1a2e',
+    'primaryTextColor': '#ffffff',
+    'primaryBorderColor': '#16213e',
+    'lineColor': '#e94560',
+    'secondaryColor': '#0f3460',
+    'tertiaryColor': '#533483',
+    'background': '#f8f9fa',
+    'mainBkg': '#1a1a2e',
+    'nodeBorder': '#e94560',
+    'clusterBkg': '#f0f0f5',
+    'clusterBorder': '#ccccdd',
+    'titleColor': '#1a1a2e',
+    'edgeLabelBackground': '#ffffff',
+    'fontSize': '14px'
+  }
+}}%%
+
+graph TB
+    subgraph USER["<b>用户层</b>"]
+        Browser["🌐 浏览器<br/>Web UI"]
+    end
+
+    subgraph CORE["<b>openEva 核心服务</b> &nbsp; Next.js 15 + Node.js 22"]
+        API["API Routes<br/>Chat / Agent / Memory / Tools"]
+        Agent["🤖 Agent 引擎<br/>System Prompt · Tool Pipeline · MCP"]
+        Memory["🧠 记忆系统<br/>pgvector + FTS 混合检索"]
+        Skills["⚡ 技能系统<br/>RAG · 数据分析 · 代码 · 写作 · 研究"]
+        Cron["⏰ 定时任务<br/>Cron Jobs"]
+    end
+
+    subgraph LLM["<b>AI 模型层</b>"]
+        Kimi["Kimi API"]
+        Claude["Claude API"]
+        GPT["OpenAI API"]
+    end
+
+    subgraph DB["<b>数据持久层</b>"]
+        PG["🐘 PostgreSQL<br/>Sessions · Messages · Agents<br/>Memory Chunks · Embeddings"]
+    end
+
+    subgraph SANDBOX_CLOUD["<b>云端沙箱模式</b> &nbsp; Cloudflare 基础设施"]
+        Worker["☁️ Sandbox Worker<br/>Cloudflare Workers<br/>Per-User 隔离容器"]
+        R2["📦 R2 Storage<br/>持久化工作区文件"]
+        BrowserCloud["🖥️ Browserless<br/>远程浏览器自动化"]
+    end
+
+    subgraph SANDBOX_LOCAL["<b>本地沙箱模式</b> &nbsp; 自托管部署"]
+        LocalFS["💻 本地文件系统<br/>隔离的 Workspace 目录"]
+        LocalBrowser["🖥️ Playwright<br/>本地浏览器自动化"]
+    end
+
+    Browser -->|"HTTPS"| API
+    API --> Agent
+    Agent --> Memory
+    Agent --> Skills
+    Agent --> Cron
+    Agent -->|"Streaming SSE"| Browser
+
+    Agent -->|"API Call"| Kimi
+    Agent -->|"API Call"| Claude
+    Agent -->|"API Call"| GPT
+
+    Memory --> PG
+    API --> PG
+
+    Agent -->|"Bearer Token Auth"| Worker
+    Worker -->|"R2 Mount"| R2
+    Worker -.->|"文件读写 · 命令执行 · Git Clone"| R2
+    Agent --> BrowserCloud
+
+    Agent -->|"本地模式"| LocalFS
+    Agent --> LocalBrowser
+
+    classDef userStyle fill:#e94560,stroke:#e94560,color:#fff,stroke-width:2px
+    classDef coreStyle fill:#1a1a2e,stroke:#16213e,color:#fff,stroke-width:2px
+    classDef llmStyle fill:#0f3460,stroke:#16213e,color:#fff,stroke-width:2px
+    classDef dbStyle fill:#533483,stroke:#16213e,color:#fff,stroke-width:2px
+    classDef cloudStyle fill:#16213e,stroke:#e94560,color:#fff,stroke-width:2px
+    classDef localStyle fill:#2d4059,stroke:#e94560,color:#fff,stroke-width:2px
+
+    class Browser userStyle
+    class API,Agent,Memory,Skills,Cron coreStyle
+    class Kimi,Claude,GPT llmStyle
+    class PG dbStyle
+    class Worker,R2,BrowserCloud cloudStyle
+    class LocalFS,LocalBrowser localStyle

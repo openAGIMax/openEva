@@ -1,0 +1,105 @@
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'primaryColor': '#1a1a2e',
+    'primaryTextColor': '#ffffff',
+    'lineColor': '#e94560',
+    'secondaryColor': '#0f3460',
+    'background': '#ffffff',
+    'fontSize': '14px'
+  }
+}}%%
+
+graph TB
+    subgraph UI["<b>🌐 openEva Web 控制台</b>"]
+        direction LR
+        Chat["💬 对话界面"]
+        Panel["⚙️ Agent 管理面板"]
+        Files["📂 文件浏览器"]
+    end
+
+    User["👤 你"] -->|"打开浏览器"| UI
+
+    subgraph AGENTS["<b>🤖 多 Agent 工作区 — 统一管理，各司其职</b>"]
+        direction TB
+
+        subgraph A1["<b>Eva 主管</b> &nbsp; 默认 Agent"]
+            A1Role["协调调度 · 任务拆解 · 对话入口"]
+            A1Tools["全部工具 + 全部技能"]
+        end
+
+        subgraph A2["<b>Code 代码工程师</b>"]
+            A2Role["编写代码 · 调试 Bug · Code Review"]
+            A2Tools["文件读写 · 命令执行 · 代码助手技能"]
+        end
+
+        subgraph A3["<b>Writer 内容创作者</b>"]
+            A3Role["文案撰写 · 报告生成 · 内容优化"]
+            A3Tools["网络搜索 · 写作助手技能 · 记忆检索"]
+        end
+
+        subgraph A4["<b>Researcher 研究员</b>"]
+            A4Role["信息搜集 · 数据分析 · 竞品调研"]
+            A4Tools["网络搜索 · 浏览器 · 数据分析技能"]
+        end
+    end
+
+    Chat -->|"对话"| A1
+    A1 -->|"sessions-spawn<br/>派生子任务"| A2
+    A1 -->|"sessions-spawn<br/>派生子任务"| A3
+    A1 -->|"sessions-spawn<br/>派生子任务"| A4
+
+    subgraph CONFIG["<b>每个 Agent 独立配置</b>"]
+        direction LR
+        C1["🎭 人格<br/>SOUL.md<br/>系统提示词"]
+        C2["🧠 模型<br/>Kimi / Claude<br/>GPT / 本地"]
+        C3["🔧 工具<br/>白名单<br/>黑名单"]
+        C4["⚡ 技能<br/>按需装载"]
+        C5["💾 记忆<br/>独立配置"]
+        C6["🔌 MCP<br/>外部服务"]
+    end
+
+    AGENTS --- CONFIG
+
+    subgraph SHARED["<b>共享基础设施</b>"]
+        direction LR
+        DB["🐘 PostgreSQL<br/>统一数据存储"]
+        Sandbox["☁️ 沙箱<br/>隔离执行环境"]
+        Mem["🧠 记忆库<br/>向量 + 全文检索"]
+    end
+
+    AGENTS --> SHARED
+
+    subgraph VS["<b>对比：openEva vs OpenClaw 多 Agent 方式</b>"]
+        direction LR
+        subgraph OC["OpenClaw"]
+            OC1["每个 Agent = 1 个 Gateway 进程"]
+            OC2["手动管理 N 套 workspace 目录"]
+            OC3["通过 sessions_send 跨进程通信"]
+            OC4["在 Discord 群里 @ 协作"]
+        end
+        subgraph OE["openEva"]
+            OE1["所有 Agent 在同一个 Web 应用内"]
+            OE2["数据库统一管理，可视化配置"]
+            OE3["sessions-spawn 自动派生子会话"]
+            OE4["同一个界面完成所有协作"]
+        end
+    end
+
+    classDef userStyle fill:#e94560,stroke:#e94560,color:#fff,stroke-width:2px
+    classDef uiStyle fill:#533483,stroke:#533483,color:#fff,stroke-width:1px
+    classDef mainAgent fill:#e94560,stroke:#e94560,color:#fff,stroke-width:2px
+    classDef subAgent fill:#1a1a2e,stroke:#e94560,color:#fff,stroke-width:1px
+    classDef configStyle fill:#0f3460,stroke:#0f3460,color:#fff,stroke-width:1px
+    classDef sharedStyle fill:#16213e,stroke:#e94560,color:#fff,stroke-width:1px
+    classDef ocStyle fill:#2d4059,stroke:#444,color:#fff,stroke-width:1px
+    classDef oeStyle fill:#1a1a2e,stroke:#e94560,color:#fff,stroke-width:1px
+
+    class User userStyle
+    class Chat,Panel,Files uiStyle
+    class A1Role,A1Tools mainAgent
+    class A2Role,A2Tools,A3Role,A3Tools,A4Role,A4Tools subAgent
+    class C1,C2,C3,C4,C5,C6 configStyle
+    class DB,Sandbox,Mem sharedStyle
+    class OC1,OC2,OC3,OC4 ocStyle
+    class OE1,OE2,OE3,OE4 oeStyle
